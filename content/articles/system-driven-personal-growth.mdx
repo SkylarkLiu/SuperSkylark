@@ -1,0 +1,55 @@
+---
+title: "用系统视角重构个人技术成长路径"
+description: "从输入、输出到项目沉淀，建立一个更长期可持续的个人成长系统。"
+date: "2026-03-12"
+published: true
+tags:
+  - 成长
+  - 方法论
+  - 工程实践
+category: "Thinking"
+---
+
+技术成长常常被误解成“学更多”。但真正能长期起作用的，往往不是信息量，而是**系统结构**。
+
+## 为什么需要系统视角
+
+如果输入很多、输出很少，知识就会淤积。如果做了很多项目却没有复盘，经验就很难沉淀成能力。
+
+我更倾向把成长拆成三个层次：
+
+1. 输入系统
+2. 输出系统
+3. 反馈系统
+
+> 没有反馈的努力，通常只能换来疲惫，而不是增长。
+
+## 一个最小可行框架
+
+下面是我会优先保留的个人成长流程：
+
+```ts
+type GrowthLoop = {
+  learn: string[];
+  build: string[];
+  write: string[];
+  review: () => void;
+};
+
+const weeklyLoop: GrowthLoop = {
+  learn: ["Read docs", "Study implementation details"],
+  build: ["Ship one tiny improvement"],
+  write: ["Publish one note"],
+  review: () => {
+    console.log("Review what created real leverage.");
+  },
+};
+```
+
+## 最后
+
+与其追求“我今天又学了什么”，不如问自己：
+
+- 我今天沉淀了什么？
+- 我今天复用了什么？
+- 我今天让未来的自己更轻松了吗？
