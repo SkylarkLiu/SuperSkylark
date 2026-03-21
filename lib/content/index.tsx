@@ -120,6 +120,17 @@ export async function getContentEntry<T extends BaseFrontmatter>(
   }
 }
 
+export async function getEditableContentEntry<T extends BaseFrontmatter>(
+  collection: ContentCollection,
+  slug: string,
+) {
+  try {
+    return (await readEntry<T>(collection, slug)) as ContentEntry<T>;
+  } catch {
+    notFound();
+  }
+}
+
 export async function getLatestArticles(limit = 3) {
   const articles = await getAllContentMeta<ArticleFrontmatter>("articles");
 

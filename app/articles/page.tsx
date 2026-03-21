@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ContentCard } from "@/components/shared/content-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { ArticleFrontmatter, getAllContentMeta } from "@/lib/content";
+import { getCurrentAccess } from "@/lib/auth/access";
+import { type ArticleFrontmatter, getAllContentMeta } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "文章",
@@ -16,7 +18,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ArticlesPage() {
-  const articles = await getAllContentMeta<ArticleFrontmatter>("articles");
+  const [articles, access] = await Promise.all([
+    getAllContentMeta<ArticleFrontmatter>("articles"),
+    getCurrentAccess(),
+  ]);
 
   return (
     <main className="relative min-h-screen overflow-hidden">
@@ -26,11 +31,22 @@ export default async function ArticlesPage() {
       <div className="relative z-10">
         <SiteHeader />
         <section className="mx-auto w-full max-w-7xl px-6 py-14 sm:px-10 lg:px-12 lg:py-18">
-          <SectionHeading
-            eyebrow="Articles"
-            title="文章"
-            description="围绕技术成长、产品判断、工程实践与个人表达整理的较完整内容。"
-          />
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <SectionHeading
+              eyebrow="Articles"
+              title="文章"
+              description="围绕技术成长、产品判断、工程实践与长期实验展开的正式内容区。"
+            />
+
+            {access.hasRole("admin") ? (
+              <Link
+                href="/articles/new"
+                className="rounded-full border border-sky-300/20 bg-sky-300/12 px-5 py-3 text-sm font-medium text-sky-100 transition-colors hover:bg-sky-300/18"
+              >
+                上传
+              </Link>
+            ) : null}
+          </div>
 
           {articles.length ? (
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -38,6 +54,7 @@ export default async function ArticlesPage() {
                 <ContentCard
                   key={article.slug}
                   href={`/articles/${article.slug}`}
+                  editHref={access.hasRole("admin") ? `/articles/${article.slug}/edit` : undefined}
                   title={article.title}
                   description={article.description}
                   date={article.date}

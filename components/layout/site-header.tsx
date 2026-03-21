@@ -4,52 +4,45 @@ import Link from "next/link";
 import { Menu } from "lucide-react";
 
 import { HeaderAuth } from "@/components/layout/header-auth";
+import { HeaderNav } from "@/components/layout/header-nav";
 import { siteConfig } from "@/lib/config/site";
 
 export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/8 bg-background/78 backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-6 py-4 sm:px-10 lg:px-12">
+      <div className="relative mx-auto flex w-full items-center gap-6 px-6 py-0.8 sm:px-8 lg:px-10 xl:px-12 2xl:px-14">
         <Link
           href="/"
-          className="flex min-w-0 flex-1 items-center gap-4 transition-opacity hover:opacity-90"
+          className="flex min-w-[34rem] items-center gap-2 transition-opacity hover:opacity-90 lg:min-w-[40rem]"
         >
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/6 shadow-[0_0_24px_rgba(56,189,248,0.08)]">
-            <Image
-              src="/brand/superskylark-logo.svg"
-              alt="SuperSkylark placeholder logo"
-              width={34}
-              height={34}
-              priority
-            />
-          </div>
+          <Image
+            src="/brand/superskylark.png"
+            alt="SuperSkylark logo"
+            width={176}
+            height={108}
+            className="h-[6.4rem] w-[10.8rem] shrink-0 object-contain"
+            priority
+          />
 
-          <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-[0.26em] text-sky-100 uppercase">
-              {siteConfig.name}
-            </p>
-            <p className="hidden text-sm text-muted-foreground lg:block">
-              {siteConfig.slogan}
-            </p>
-            <p className="text-xs text-muted-foreground lg:hidden">
-              {siteConfig.nameZh}
-            </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-4 whitespace-nowrap">
+              <p className="font-mono text-[1.45rem] font-semibold tracking-[0.3em] text-sky-100 uppercase [text-shadow:0_0_18px_rgba(125,211,252,0.18)] lg:text-[1.65rem]">
+                {siteConfig.name}
+              </p>
+              <p className="text-[1.7rem] font-semibold tracking-[0.22em] text-white [text-shadow:0_0_14px_rgba(255,255,255,0.08)] lg:text-[2rem]">
+                {siteConfig.nameZh}
+              </p>
+            </div>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 md:flex">
-          {siteConfig.nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-4 py-2 text-sm text-zinc-300 transition-colors hover:bg-white/8 hover:text-white"
-            >
-              {item.title}
-            </Link>
-          ))}
-        </nav>
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-center md:flex">
+          <div className="pointer-events-auto">
+            <HeaderNav />
+          </div>
+        </div>
 
-        <div className="hidden md:flex md:items-center md:gap-3">
+        <div className="ml-auto hidden md:flex md:items-center md:gap-3">
           <HeaderAuth />
         </div>
 
@@ -60,15 +53,7 @@ export async function SiteHeader() {
 
           <div className="absolute right-6 top-[calc(100%+0.75rem)] w-[min(22rem,calc(100vw-3rem))] rounded-[28px] border border-white/10 bg-background/96 p-4 shadow-2xl backdrop-blur-xl sm:right-10">
             <div className="rounded-3xl border border-white/10 bg-white/5 p-2">
-              {siteConfig.nav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="block rounded-2xl px-4 py-3 text-sm text-zinc-200 transition-colors hover:bg-white/7"
-                >
-                  {item.title}
-                </Link>
-              ))}
+              <HeaderNav mobile />
             </div>
 
             <div className="mt-3 rounded-3xl border border-white/10 bg-white/5 p-4">

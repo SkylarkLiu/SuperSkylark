@@ -11,8 +11,8 @@ export function SiteFooter() {
             {siteConfig.title}
           </p>
           <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-            一个用于沉淀技术文章、工具想法与日常记录的个人站点。当前聚焦
-            MVP 结构建设，后续将逐步接入内容系统、数据库与认证能力。
+            一个面向长期构建的个人技术站点，聚合写作、工具、实验与产品化思考。
+            当前版本聚焦稳定内容层与账号底座，后续将继续扩展更完整的工具协同能力。
           </p>
         </div>
 

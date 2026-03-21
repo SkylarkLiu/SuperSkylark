@@ -52,7 +52,7 @@ docker compose up --build
 默认访问：
 
 - 站点：`http://localhost`
-- Next.js 容器内部端口：`3000`
+- Next.js 容器内部端口：`3001`
 - PostgreSQL 容器内部端口：`5432`
 
 ### 3.3 停止服务
@@ -133,7 +133,7 @@ PostgreSQL 数据通过 Compose volume 持久化：
 
 ### `PORT`
 
-- Next.js 应用监听端口，容器内默认 `3000`
+- Next.js 应用监听端口，容器内默认 `3001`
 
 ### `DATABASE_URL`
 
@@ -173,7 +173,7 @@ Nginx 配置文件位于：
 当前代理逻辑：
 
 - 监听 `80`
-- 所有请求转发到 `app:3000`
+- 所有请求转发到 `app:3001`
 - 透传 `Host`、`X-Forwarded-*` 等常见头
 - 保留 WebSocket 升级相关头
 

@@ -258,3 +258,187 @@
 .mdx-content .hljs-quote {
   color: rgb(161 161 170);
 }
+
+.bgm-progress-range,
+.bgm-volume-range {
+  --range-progress: 0%;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.bgm-progress-range {
+  cursor: pointer;
+  height: 1.5rem;
+}
+
+.bgm-progress-range::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  height: 0.5rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(103 232 249) 0%,
+      rgb(125 211 252) var(--range-progress),
+      rgb(255 255 255 / 0.12) var(--range-progress),
+      rgb(255 255 255 / 0.12) 100%
+    );
+}
+
+.bgm-progress-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: -0.3rem;
+  height: 1.1rem;
+  width: 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 0 16px rgb(125 211 252 / 0.65);
+}
+
+.bgm-progress-range::-moz-range-track {
+  cursor: pointer;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.bgm-progress-range::-moz-range-progress {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(103 232 249), rgb(96 165 250));
+}
+
+.bgm-progress-range::-moz-range-thumb {
+  height: 1.1rem;
+  width: 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 0 16px rgb(125 211 252 / 0.65);
+}
+
+.bgm-volume-range {
+  cursor: pointer;
+  height: 0.7rem;
+}
+
+.bgm-volume-range::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  height: 0.35rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(103 232 249) 0%,
+      rgb(125 211 252) var(--range-progress),
+      rgb(255 255 255 / 0.12) var(--range-progress),
+      rgb(255 255 255 / 0.12) 100%
+    );
+}
+
+.bgm-volume-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: -0.32rem;
+  height: 1rem;
+  width: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: rgb(125 211 252);
+}
+
+.bgm-volume-range::-moz-range-track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.bgm-volume-range::-moz-range-progress {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(103 232 249), rgb(125 211 252));
+}
+
+.bgm-volume-range::-moz-range-thumb {
+  height: 1rem;
+  width: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: rgb(125 211 252);
+}
+
+.bgm-shell {
+  background:
+    linear-gradient(135deg, rgba(186, 230, 253, 0.16), rgba(15, 23, 42, 0.3) 22%, rgba(10, 17, 32, 0.84) 56%, rgba(59, 130, 246, 0.12) 100%);
+  box-shadow:
+    0 18px 48px rgba(2, 8, 24, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    box-shadow 240ms ease,
+    border-color 240ms ease,
+    transform 240ms ease;
+}
+
+.bgm-shell-playing {
+  box-shadow:
+    0 22px 58px rgba(2, 8, 24, 0.42),
+    0 0 36px rgba(34, 211, 238, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.bgm-disc-glow::after {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.16), transparent 62%);
+  filter: blur(12px);
+  animation: bgm-breathe 2.8s ease-in-out infinite;
+}
+
+.bgm-dock-disc {
+  transform: translateX(-48%);
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 16%, rgba(3, 7, 18, 0.98) 43%, rgba(6, 10, 20, 1) 100%);
+  box-shadow:
+    inset 0 0 40px rgba(255, 255, 255, 0.05),
+    0 18px 35px rgba(0, 0, 0, 0.38);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.bgm-dock-disc:hover {
+  transform: translateX(-40%);
+}
+
+.bgm-dock-disc-playing {
+  box-shadow:
+    inset 0 0 40px rgba(255, 255, 255, 0.05),
+    0 20px 40px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(34, 211, 238, 0.14);
+}
+
+.bgm-dock-panel {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+@keyframes bgm-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}

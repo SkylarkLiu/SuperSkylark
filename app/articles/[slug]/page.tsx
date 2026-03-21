@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ContentRich } from "@/components/shared/content-rich";
+import { getCurrentAccess } from "@/lib/auth/access";
 import {
   ArticleFrontmatter,
   formatContentDate,
@@ -35,7 +37,10 @@ export async function generateMetadata({
 
 export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = await getContentEntry<ArticleFrontmatter>("articles", slug);
+  const [article, access] = await Promise.all([
+    getContentEntry<ArticleFrontmatter>("articles", slug),
+    getCurrentAccess(),
+  ]);
   const MDXContent = await renderMdx(article.content);
 
   return (
@@ -47,15 +52,29 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         <SiteHeader />
         <section className="mx-auto w-full max-w-4xl px-6 py-14 sm:px-10 lg:px-12 lg:py-18">
           <header className="mb-10">
-            <p className="text-xs tracking-[0.28em] text-sky-200 uppercase">
-              {formatContentDate(article.meta.date)}
-            </p>
-            <h1 className="mt-5 text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
-              {article.meta.title}
-            </h1>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
-              {article.meta.description}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div className="max-w-3xl">
+                <p className="text-xs tracking-[0.28em] text-sky-200 uppercase">
+                  {formatContentDate(article.meta.date)}
+                </p>
+                <h1 className="mt-5 text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
+                  {article.meta.title}
+                </h1>
+                <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
+                  {article.meta.description}
+                </p>
+              </div>
+
+              {access.hasRole("admin") ? (
+                <Link
+                  href={`/articles/${slug}/edit`}
+                  className="rounded-full border border-sky-300/20 bg-sky-300/12 px-4 py-2 text-sm text-sky-100 transition-colors hover:bg-sky-300/18"
+                >
+                  编辑文章
+                </Link>
+              ) : null}
+            </div>
+
             {article.meta.tags?.length ? (
               <div className="mt-6 flex flex-wrap gap-2">
                 {article.meta.tags.map((tag) => (
