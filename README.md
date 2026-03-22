@@ -172,6 +172,16 @@ public/music
 - `Dockerfile`
 - `docker-compose.yml`
 - `nginx/default.conf`
+- `.env.example`
+
+推荐使用 Docker Compose 在服务器上部署：
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app npx prisma migrate deploy
+docker compose exec app npm run prisma:seed
+```
 
 更多部署细节请查看：
 
