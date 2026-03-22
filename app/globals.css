@@ -430,6 +430,15 @@
     opacity 220ms ease;
 }
 
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes bgm-breathe {
   0%,
   100% {

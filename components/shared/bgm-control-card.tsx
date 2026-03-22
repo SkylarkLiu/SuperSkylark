@@ -1,7 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { useRef, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ListMusic, Pause, Play, SkipBack, SkipForward, Upload, Volume2, X } from "lucide-react";
 
@@ -27,11 +27,15 @@ function formatTime(seconds: number) {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function BgmControlCard({
-  className = "",
-  onClose,
-  compact = false,
-}: BgmControlCardProps) {
+function shortName(name: string) {
+  if (name.length <= 28) {
+    return name;
+  }
+
+  return `${name.slice(0, 25)}...`;
+}
+
+export function BgmControlCard({ className = "", onClose, compact = false }: BgmControlCardProps) {
   const {
     title,
     artist,
@@ -54,9 +58,61 @@ export function BgmControlCard({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
+  const [selectedFileName, setSelectedFileName] = useState("");
+  const [highlightedTrackId, setHighlightedTrackId] = useState<string | null>(null);
   const clickTimesRef = useRef<number[]>([]);
+  const uploadFormRef = useRef<HTMLFormElement | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const highlightedTrackRef = useRef<HTMLButtonElement | null>(null);
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  const sheetBaseClass = compact
+    ? "absolute inset-0 z-30 rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(7,12,22,0.97),rgba(10,17,32,0.98))] p-4 backdrop-blur-2xl transition-opacity duration-300"
+    : "absolute inset-y-0 right-0 z-30 border-l border-white/10 bg-[linear-gradient(180deg,rgba(7,12,22,0.97),rgba(10,17,32,0.98))] p-4 backdrop-blur-2xl transition-transform duration-300";
+  const playlistClass = compact
+    ? `${sheetBaseClass} ${playlistOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`
+    : `${sheetBaseClass} w-[18rem] ${playlistOpen ? "translate-x-0" : "translate-x-full"}`;
+  const uploadClass = compact
+    ? `${sheetBaseClass} ${uploadOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`
+    : `${sheetBaseClass} flex w-[24rem] flex-col ${uploadOpen ? "translate-x-0" : "translate-x-full"}`;
+
+  useEffect(() => {
+    if (playlistOpen) {
+      setUploadOpen(false);
+    }
+  }, [playlistOpen]);
+
+  useEffect(() => {
+    if (uploadOpen) {
+      setPlaylistOpen(false);
+    }
+  }, [uploadOpen]);
+
+  useEffect(() => {
+    if (!playlistOpen || !highlightedTrackId || !highlightedTrackRef.current) {
+      return;
+    }
+
+    highlightedTrackRef.current.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+  }, [playlistOpen, highlightedTrackId, tracks]);
+
+  useEffect(() => {
+    if (!highlightedTrackId) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setHighlightedTrackId(null);
+    }, 3600);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [highlightedTrackId]);
 
   function handleDiscClick() {
     if (!canUploadTracks) {
@@ -68,16 +124,18 @@ export function BgmControlCard({
 
     if (clickTimesRef.current.length >= 3) {
       clickTimesRef.current = [];
-      setPlaylistOpen(false);
-      setUploadOpen(true);
       setUploadMessage("");
+      setSelectedFileName("");
+      setUploadOpen(true);
     }
   }
 
-  async function handleUploadSubmit(formData: FormData) {
-    const file = formData.get("file");
+  async function handleUploadSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-    if (!(file instanceof File) || !file.size) {
+    const file = uploadInputRef.current?.files?.[0];
+
+    if (!file) {
       setUploadMessage("请选择要上传的音乐文件。");
       return;
     }
@@ -86,25 +144,70 @@ export function BgmControlCard({
       setUploading(true);
       setUploadMessage("正在上传到曲库...");
 
+      const formData = new FormData();
+      formData.append("file", file);
+
       const response = await fetch("/api/music-library", {
         method: "POST",
         body: formData,
       });
 
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json().catch(() => null)) as
+        | { error?: string; track?: { id?: string; title?: string } }
+        | null;
 
       if (!response.ok) {
-        setUploadMessage(payload.error === "FORBIDDEN" ? "当前账号无权上传曲目。" : "上传失败，请稍后重试。");
+        if (payload?.error === "FORBIDDEN") {
+          setUploadMessage("当前账号无权上传曲目。");
+        } else if (payload?.error === "UNSUPPORTED_AUDIO_TYPE") {
+          setUploadMessage("上传失败：暂不支持该音频格式。");
+        } else if (payload?.error === "INVALID_FILENAME") {
+          setUploadMessage("上传失败：文件名不可用，请修改后重试。");
+        } else {
+          setUploadMessage("上传失败，请稍后重试。");
+        }
         return;
       }
 
-      await refreshLibrary();
-      setUploadMessage("已加入 BGM 曲库。");
+      uploadFormRef.current?.reset();
+      setSelectedFileName("");
+      setHighlightedTrackId(payload?.track?.id ?? null);
+      setUploadMessage(
+        payload?.track?.title
+          ? `上传成功，${payload.track.title} 已加入 BGM 曲库。`
+          : "上传成功，已加入 BGM 曲库。",
+      );
+      setUploadOpen(false);
+      setPlaylistOpen(true);
+
+      void refreshLibrary();
     } catch {
-      setUploadMessage("上传失败，请检查网络或文件格式。");
+      setUploadMessage("上传失败，请检查网络连接或文件格式。");
     } finally {
       setUploading(false);
     }
+  }
+
+  function handlePreviousTrack() {
+    const total = tracks.length;
+
+    if (!total) {
+      return;
+    }
+
+    const previousIndex = (currentTrackIndex - 1 + total) % total;
+    void playTrackAt(previousIndex);
+  }
+
+  function handleNextTrack() {
+    const total = tracks.length;
+
+    if (!total) {
+      return;
+    }
+
+    const nextIndex = (currentTrackIndex + 1) % total;
+    void playTrackAt(nextIndex);
   }
 
   return (
@@ -118,10 +221,7 @@ export function BgmControlCard({
       <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
         <button
           type="button"
-          onClick={() => {
-            setUploadOpen(false);
-            setPlaylistOpen((current) => !current);
-          }}
+          onClick={() => setPlaylistOpen((current) => !current)}
           className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/8 text-zinc-200 transition-all hover:bg-white/14 hover:text-white"
           aria-label="打开播放列表"
         >
@@ -149,7 +249,7 @@ export function BgmControlCard({
           type="button"
           onClick={handleDiscClick}
           className="flex justify-center"
-          aria-label={canUploadTracks ? "连续点击三次可打开音乐上传界面" : "当前播放唱片"}
+          aria-label={canUploadTracks ? "连续点击唱片三次可打开音乐上传面板" : "当前播放唱片"}
         >
           <div className={`relative aspect-square w-full ${compact ? "max-w-[10rem]" : "max-w-[11rem]"}`}>
             <div
@@ -225,6 +325,7 @@ export function BgmControlCard({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
+                onClick={handlePreviousTrack}
                 className="inline-flex size-10 items-center justify-center rounded-full border border-white/12 bg-white/10 text-zinc-100 transition-all hover:bg-white/16 hover:text-white"
                 aria-label="上一首"
               >
@@ -246,6 +347,7 @@ export function BgmControlCard({
 
               <button
                 type="button"
+                onClick={handleNextTrack}
                 className="inline-flex size-10 items-center justify-center rounded-full border border-white/12 bg-white/10 text-zinc-100 transition-all hover:bg-white/16 hover:text-white"
                 aria-label="下一首"
               >
@@ -271,104 +373,123 @@ export function BgmControlCard({
         </div>
       </div>
 
-      <div
-        className={`absolute inset-y-0 right-0 z-30 w-[18rem] border-l border-white/10 bg-[linear-gradient(180deg,rgba(7,12,22,0.96),rgba(10,17,32,0.96))] p-4 backdrop-blur-2xl transition-transform duration-300 ${
-          playlistOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] tracking-[0.24em] text-sky-100/80 uppercase">播放列表</p>
-            <h4 className="mt-2 text-lg font-semibold text-white">全部曲目</h4>
-          </div>
-          <button
-            type="button"
-            onClick={() => setPlaylistOpen(false)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/6 text-zinc-200 transition-all hover:bg-white/12"
-            aria-label="关闭播放列表"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-2">
-          {tracks.map((track, index) => (
+      <div className={playlistClass}>
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[11px] tracking-[0.24em] text-sky-100/80 uppercase">播放列表</p>
+              <h4 className="mt-2 text-lg font-semibold text-white">全部曲目</h4>
+            </div>
             <button
-              key={track.id}
               type="button"
-              onClick={() => {
-                void playTrackAt(index);
-                setPlaylistOpen(false);
-              }}
-              className={`w-full rounded-2xl border px-4 py-3 text-left transition-all ${
-                index === currentTrackIndex
-                  ? "border-cyan-300/20 bg-cyan-300/10 text-white shadow-[0_0_24px_rgba(34,211,238,0.12)]"
-                  : "border-white/8 bg-white/4 text-zinc-200 hover:bg-white/8"
-              }`}
+              onClick={() => setPlaylistOpen(false)}
+              className="inline-flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/6 text-zinc-200 transition-all hover:bg-white/12"
+              aria-label="关闭播放列表"
             >
-              <p className="text-sm font-medium">{track.title}</p>
-              <p className="mt-1 text-xs text-zinc-400">{track.artist}</p>
+              <X className="size-4" />
             </button>
-          ))}
+          </div>
+
+          <div className="scrollbar-hidden mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+            {tracks.map((track, index) => {
+              const isCurrent = index === currentTrackIndex;
+              const isNewlyUploaded = track.id === highlightedTrackId;
+
+              return (
+                <button
+                  key={track.id}
+                  ref={isNewlyUploaded ? highlightedTrackRef : null}
+                  type="button"
+                  onClick={() => {
+                    void playTrackAt(index);
+                    setPlaylistOpen(false);
+                  }}
+                  className={`w-full rounded-2xl border px-4 py-3 text-left transition-all ${
+                    isCurrent
+                      ? "border-cyan-300/20 bg-cyan-300/10 text-white shadow-[0_0_24px_rgba(34,211,238,0.12)]"
+                      : isNewlyUploaded
+                        ? "border-emerald-300/25 bg-emerald-300/10 text-white shadow-[0_0_24px_rgba(16,185,129,0.16)]"
+                        : "border-white/8 bg-white/4 text-zinc-200 hover:bg-white/8"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-medium">{track.title}</p>
+                    {isNewlyUploaded ? (
+                      <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2 py-0.5 text-[10px] tracking-[0.18em] text-emerald-100 uppercase">
+                        New
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-400">{track.artist}</p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <div
-        className={`absolute inset-y-0 right-0 z-30 w-[20rem] border-l border-white/10 bg-[linear-gradient(180deg,rgba(7,12,22,0.96),rgba(10,17,32,0.96))] p-4 backdrop-blur-2xl transition-transform duration-300 ${
-          uploadOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] tracking-[0.24em] text-sky-100/80 uppercase">音乐上传</p>
-            <h4 className="mt-2 text-lg font-semibold text-white">加入 BGM 曲库</h4>
+      <div className={uploadClass}>
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[11px] tracking-[0.24em] text-sky-100/80 uppercase">音乐上传</p>
+              <h4 className="mt-2 text-lg font-semibold text-white">加入 BGM 曲库</h4>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadOpen(false)}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/6 text-zinc-200 transition-all hover:bg-white/12"
+              aria-label="关闭音乐上传面板"
+            >
+              <X className="size-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setUploadOpen(false)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-white/10 bg-white/6 text-zinc-200 transition-all hover:bg-white/12"
-            aria-label="关闭音乐上传面板"
-          >
-            <X className="size-4" />
-          </button>
+
+          <p className="mt-4 text-sm leading-7 text-zinc-400">
+            管理员或超级管理员可连续点击唱片三次打开上传面板。支持 mp3、wav、ogg、m4a、flac、aac。
+          </p>
+
+          <form ref={uploadFormRef} onSubmit={handleUploadSubmit} className="mt-5 flex min-h-0 flex-1 flex-col gap-4">
+            <div className="scrollbar-hidden min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+              <label className="block">
+                <span className="mb-2 block text-sm text-zinc-200">选择音乐文件</span>
+                <input
+                  ref={uploadInputRef}
+                  name="file"
+                  type="file"
+                  accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,audio/*"
+                  onChange={(event) => {
+                    setUploadMessage("");
+                    setSelectedFileName(event.target.files?.[0]?.name ?? "");
+                  }}
+                  className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-zinc-200 file:mr-4 file:rounded-full file:border-0 file:bg-sky-300/14 file:px-3 file:py-2 file:text-sky-100"
+                />
+              </label>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                <p className="text-xs tracking-[0.2em] text-zinc-500 uppercase">当前选择</p>
+                <p className="mt-2 break-all text-sm text-zinc-200">
+                  {selectedFileName ? shortName(selectedFileName) : "尚未选择音乐文件"}
+                </p>
+              </div>
+
+              {uploadMessage ? (
+                <div className="rounded-2xl border border-white/10 bg-white/6 px-4 py-3 text-sm text-zinc-200">
+                  {uploadMessage}
+                </div>
+              ) : null}
+            </div>
+
+            <button
+              type="submit"
+              disabled={uploading || !selectedFileName}
+              className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-sky-300/20 bg-sky-300/12 px-4 py-3 text-sm font-medium text-sky-100 transition-colors hover:bg-sky-300/18 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Upload className="size-4" />
+              {uploading ? "上传中..." : "上传到曲库"}
+            </button>
+          </form>
         </div>
-
-        <p className="mt-4 text-sm leading-7 text-zinc-400">
-          管理员或超级管理员可连续点击唱片三次，打开这个上传面板。支持 mp3、wav、ogg、m4a、flac、aac。
-        </p>
-
-        <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            await handleUploadSubmit(new FormData(event.currentTarget));
-          }}
-          className="mt-5 space-y-4"
-        >
-          <label className="block">
-            <span className="mb-2 block text-sm text-zinc-200">选择音乐文件</span>
-            <input
-              name="file"
-              type="file"
-              accept=".mp3,.wav,.ogg,.m4a,.flac,.aac,audio/*"
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-zinc-200 file:mr-4 file:rounded-full file:border-0 file:bg-sky-300/14 file:px-3 file:py-2 file:text-sky-100"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={uploading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-sky-300/20 bg-sky-300/12 px-4 py-3 text-sm font-medium text-sky-100 transition-colors hover:bg-sky-300/18 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Upload className="size-4" />
-            {uploading ? "上传中..." : "上传到曲库"}
-          </button>
-        </form>
-
-        {uploadMessage ? (
-          <div className="mt-4 rounded-2xl border border-white/10 bg-white/6 px-4 py-3 text-sm text-zinc-200">
-            {uploadMessage}
-          </div>
-        ) : null}
       </div>
     </div>
   );

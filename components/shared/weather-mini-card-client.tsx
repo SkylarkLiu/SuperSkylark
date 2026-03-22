@@ -124,8 +124,16 @@ export function WeatherMiniCardClient({
   }, [initialEpochSeconds]);
 
   useEffect(() => {
+    const browserEpochSeconds = Math.floor(Date.now() / 1000);
+
+    if (Math.abs(browserEpochSeconds - initialEpochSeconds) > 0) {
+      setEpochSeconds(browserEpochSeconds);
+    }
+  }, [initialEpochSeconds]);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
-      setEpochSeconds((current) => current + 1);
+      setEpochSeconds(Math.floor(Date.now() / 1000));
     }, 1000);
 
     return () => window.clearInterval(timer);

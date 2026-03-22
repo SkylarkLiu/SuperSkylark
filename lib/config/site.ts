@@ -19,26 +19,19 @@ export const siteConfig = {
 
 export const toolEntries = [
   {
-    name: "Snippet Forge",
-    summary: "沉淀高频代码片段、命令模板与工程策略，构建可复用的执行单元。",
-    status: "Concept",
-    href: "/tools#snippet-forge",
+    name: "AI简历生成",
+    summary: "一个AI 驱动的简历制作网站",
+    status: "RESUME",
+    href: "/resume",
     accent: "sky",
   },
   {
-    name: "Focus Matrix",
-    summary: "围绕目标、阻塞与节奏建立决策面板，让复杂执行保持可见与可控。",
-    status: "Prototype",
-    href: "/tools#focus-matrix",
+    name: "永恒胶囊",
+    summary: "永恒胶囊是一个专注于数字记忆管理的应用，旨在帮助用户存储和守护重要的数字资产",
+    status: "ETERNAL",
+    href: "/eternal",
     accent: "emerald",
-  },
-  {
-    name: "Deploy Lens",
-    summary: "整理部署链路、环境变量与上线校验，降低个人项目的交付摩擦。",
-    status: "Planned",
-    href: "/tools#deploy-lens",
-    accent: "violet",
-  },
+  }
 ] as const;
 
 export const contactLinks = [

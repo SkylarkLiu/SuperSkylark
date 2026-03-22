@@ -54,6 +54,7 @@ export function BgmPlayerProvider({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const autoplayAttemptedRef = useRef(false);
   const currentTrackFilenameRef = useRef(DEFAULT_TRACK.filename);
+  const trackCountRef = useRef(1);
 
   const userRole = normalizeRole(initialUserRole);
   const canUploadTracks = hasMinimumRole(userRole, "admin");
@@ -81,6 +82,10 @@ export function BgmPlayerProvider({
   useEffect(() => {
     currentTrackFilenameRef.current = currentTrack.filename;
   }, [currentTrack.filename]);
+
+  useEffect(() => {
+    trackCountRef.current = tracks.length;
+  }, [tracks.length]);
 
   const refreshLibrary = useCallback(async () => {
     try {
@@ -153,8 +158,11 @@ export function BgmPlayerProvider({
     };
 
     const handleEnded = () => {
-      setIsPlaying(false);
       setCurrentTime(0);
+      setCurrentTrackIndex((currentIndex) => {
+        const total = trackCountRef.current || 1;
+        return (currentIndex + 1) % total;
+      });
     };
 
     audio.addEventListener("loadedmetadata", syncDuration);

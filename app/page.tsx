@@ -22,7 +22,7 @@ export default async function Home() {
         <SiteHeader />
 
         <section className="mx-auto w-full px-6 pb-16 pt-12 sm:px-8 lg:px-10 xl:px-12 2xl:px-14 lg:pb-24 lg:pt-18">
-          <div className="grid items-start gap-12 lg:grid-cols-[1.16fr_0.84fr]">
+          <div className="grid items-start gap-8 lg:grid-cols-[1.08fr_0.92fr] xl:gap-10">
             <div>
               <div className="mb-6">
                 <WeatherMiniCard />
@@ -49,7 +49,7 @@ export default async function Home() {
 
             </div>
 
-            <div className="rounded-[30px] border border-white/10 bg-white/[0.05] p-6 shadow-[0_20px_55px_rgba(4,12,28,0.24)] backdrop-blur-xl">
+            <div className="rounded-[30px] border border-white/10 bg-white/[0.05] p-6 shadow-[0_20px_55px_rgba(4,12,28,0.24)] backdrop-blur-xl lg:-ml-20 xl:-ml-24">
               <div className="flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-medium tracking-[0.28em] text-sky-200 uppercase">Latest Writing</p>
@@ -81,7 +81,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="mt-14 flex justify-center lg:mt-18">
+          <div className="mt-6 flex justify-center lg:mt-8">
             <div className="relative w-full max-w-4xl text-center">
               <div className="pointer-events-none absolute inset-x-[18%] top-1/2 h-14 -translate-y-1/2 rounded-full bg-white/7 blur-3xl" />
               <p

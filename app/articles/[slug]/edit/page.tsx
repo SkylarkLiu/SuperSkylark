@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { updateArticleAction } from "@/app/articles/actions";
+import { ArticleEditorForm } from "@/components/articles/article-editor-form";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ArticleEditorForm } from "@/components/articles/article-editor-form";
 import { getCurrentAccess } from "@/lib/auth/access";
 import { getEditableContentEntry, type ArticleFrontmatter } from "@/lib/content";
 
@@ -37,13 +37,13 @@ export default async function ArticleEditPage({ params, searchParams }: ArticleE
 
       <div className="relative z-10">
         <SiteHeader />
-        <section className="mx-auto w-full max-w-6xl px-6 py-14 sm:px-10 lg:px-12 lg:py-18">
+        <section className="mx-auto w-full max-w-[118rem] px-6 py-14 sm:px-10 lg:px-14 lg:py-18">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-3xl">
               <p className="text-xs font-medium tracking-[0.28em] text-sky-200 uppercase">Edit Article</p>
               <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-white">编辑文章</h1>
               <p className="mt-4 text-base leading-8 text-zinc-300">
-                在保持既有链接结构和站点风格的前提下，快速修订正文、摘要、标签与配图资源。
+                在不打断既有内容结构的前提下，继续使用左右双卡片工作台完成修订、补图与正文迭代。
               </p>
             </div>
 
@@ -65,10 +65,10 @@ export default async function ArticleEditPage({ params, searchParams }: ArticleE
 
           <ArticleEditorForm
             formAction={updateAction}
-            submitLabel="保存修改"
+            submitLabel="发布文章"
             modeLabel="Update Article"
             title={article.meta.title}
-            description="编辑会直接更新 content/articles 下的现有 MDX 文件，适合做正式上线前的内容修订与长期迭代。"
+            description="编辑将直接更新 content/articles 下的现有 MDX 文件，适合做正式上线前的内容修订与长期迭代。"
             error={error}
             initialValues={{
               title: article.meta.title,

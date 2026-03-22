@@ -42,7 +42,8 @@ function normalizePayload(formData: FormData): ArticlePayload {
   const tagsInput = String(formData.get("tags") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
   const content = String(formData.get("content") ?? "").trim();
-  const published = formData.get("published") === "on";
+  const intent = String(formData.get("intent") ?? "publish");
+  const published = intent === "draft" ? false : formData.get("published") === "on";
 
   return {
     title,
@@ -95,7 +96,7 @@ async function ensureSlugAvailable(slug: string, redirectPath: string, ignoreSlu
     await fs.access(getArticlePath(slug));
     toEditorErrorRoute(redirectPath, "该 slug 已存在，请更换后再试。");
   } catch {
-    // The target file does not exist, which is expected.
+    // File does not exist, which is expected.
   }
 }
 
@@ -121,7 +122,7 @@ export async function createArticleAction(formData: FormData) {
   await fs.writeFile(articlePath, buildArticleSource(payload), "utf8");
 
   revalidateArticleRoutes(payload.slug);
-  redirect(`/articles/${payload.slug}`);
+  redirect(payload.published ? `/articles/${payload.slug}` : `/articles/${payload.slug}/edit`);
 }
 
 export async function updateArticleAction(originalSlug: string, formData: FormData) {
@@ -142,5 +143,5 @@ export async function updateArticleAction(originalSlug: string, formData: FormDa
   }
 
   revalidateArticleRoutes(payload.slug, originalSlug);
-  redirect(`/articles/${payload.slug}`);
+  redirect(payload.published ? `/articles/${payload.slug}` : `/articles/${payload.slug}/edit`);
 }
