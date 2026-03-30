@@ -64,6 +64,13 @@ superskylark/
 |- content/
 |  |- articles/
 |  |- diary/
+|- data/
+|  |- content/
+|  |  |- articles/
+|  |  |- diary/
+|  |- public/
+|  |  |- uploads/
+|  |  |- music/
 |- lib/
 |  |- config/
 |  |- content/
@@ -111,11 +118,20 @@ superskylark/
 - `articles/`：文章 MDX
 - `diary/`：日记 MDX
 
+### 4.5 `data/`
+
+- 生产环境运行时持久化目录
+- `data/content/articles/`：站内新增或编辑后的文章 MDX
+- `data/content/diary/`：站内新增或编辑后的日记 MDX
+- `data/public/uploads/`：文章图片等上传文件
+- `data/public/music/`：BGM 上传文件
+
 ## 5. 数据边界
 
 ### 当前实现
 
 - 文章与日记：文件系统 + MDX
+- 文章图片与 BGM：文件系统上传
 - 工具展示：首页与工具页读取静态配置
 - 用户与鉴权：PostgreSQL + Prisma + Auth.js
 - 联系消息：数据库 schema 已预留，页面提交逻辑未接入
@@ -183,6 +199,7 @@ Internet
 - Next.js 以容器方式运行
 - PostgreSQL 以独立容器运行
 - Docker Compose 统一编排
+- `app` 运行时内容通过宿主机 `data/` 目录持久化
 
 ## 10. 当前风险与注意事项
 
@@ -190,3 +207,4 @@ Internet
 - Windows 上运行 `prisma generate` 可能因文件占用触发 `EPERM`
 - 工具与联系消息数据库模型已准备，但写入链路尚未启用
 - 当前部署方案为 MVP 单机部署方案，未含 HTTPS 自动化与备份自动化
+- 文章、日记、图片、音乐当前依赖单机文件持久化，后续若做多实例需迁移到更适合的内容或对象存储方案

@@ -10,6 +10,11 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - ./data/content/articles:/app/content/articles
+      - ./data/content/diary:/app/content/diary
+      - ./data/public/uploads:/app/public/uploads
+      - ./data/public/music:/app/public/music
     expose:
       - "3001"
 
